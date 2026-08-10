@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select\n            id as \"id!\",\n\n            created_at as \"created_at!\",\n            ap_user_id as \"ap_user_id!\",\n            url as \"url!\",\n            title,\n            ap_id as \"ap_id!\"\n        from public_bookmarks\n        where ap_user_id = $1;\n        ",
+  "query": "\n        select\n            id as \"id!\",\n            created_at as \"created_at!\",\n            ap_user_id as \"ap_user_id!\",\n            url as \"url!\",\n            title,\n            ap_id as \"ap_id!\",\n            url_ap_user_id\n        from public_bookmarks\n        where id = $1;\n        ",
   "describe": {
     "columns": [
       {
@@ -32,6 +32,11 @@
         "ordinal": 5,
         "name": "ap_id!",
         "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "url_ap_user_id",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
@@ -45,8 +50,9 @@
       true,
       true,
       true,
+      true,
       true
     ]
   },
-  "hash": "489511fe26c9a7586d5cd5400ef5752adeb3c74fee9a7c32665cce2d604e6ff8"
+  "hash": "0a02a5401bc8dfc056172b339cc98e7fca7b1d2627e7c7be2d97962a7ef90ded"
 }

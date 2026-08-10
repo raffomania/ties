@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        delete from bookmarks\n        where id = $1 and ap_user_id = $2\n        returning id, created_at, ap_user_id, url, title, ap_id;\n        ",
+  "query": "\n        insert into bookmarks\n        (id, ap_user_id, url, title, ap_id)\n        values ($1, $2, $3, $4, $5)\n        returning id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id",
   "describe": {
     "columns": [
       {
@@ -32,12 +32,20 @@
         "ordinal": 5,
         "name": "ap_id",
         "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "url_ap_user_id",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "Uuid",
+        "Text",
+        "Text",
+        "Varchar"
       ]
     },
     "nullable": [
@@ -46,8 +54,9 @@
       false,
       false,
       true,
-      false
+      false,
+      true
     ]
   },
-  "hash": "6bfcf340e3c1d358633d1aed35b19432054fb5292f1a3947735b848af514d33c"
+  "hash": "442b150723e98d0a7026a1e802a123665bfbfbc3b8f0dc9b91e215f2baa52622"
 }

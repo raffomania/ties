@@ -1,26 +1,26 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select\n            id as \"id!\",\n            created_at as \"created_at!\",\n            ap_user_id as \"ap_user_id!\",\n            url as \"url!\",\n            title,\n            ap_id as \"ap_id!\"\n        from public_bookmarks\n        where ap_id = $1;\n        ",
+  "query": "\n        delete from bookmarks\n        where id = $1 and ap_user_id = $2\n        returning id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id;\n        ",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id!",
+        "name": "id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 1,
-        "name": "created_at!",
+        "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
         "ordinal": 2,
-        "name": "ap_user_id!",
+        "name": "ap_user_id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 3,
-        "name": "url!",
+        "name": "url",
         "type_info": "Text"
       },
       {
@@ -30,23 +30,30 @@
       },
       {
         "ordinal": 5,
-        "name": "ap_id!",
+        "name": "ap_id",
         "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "url_ap_user_id",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
       "Left": [
-        "Text"
+        "Uuid",
+        "Uuid"
       ]
     },
     "nullable": [
+      false,
+      false,
+      false,
+      false,
       true,
-      true,
-      true,
-      true,
-      true,
+      false,
       true
     ]
   },
-  "hash": "c583fff2ed9f819d95af055ad7244d0242c50d194d05ac4624c6980b2a67139d"
+  "hash": "ac1e8869eb236db57538e8d4b7be90b5e045bb42fc5ded35fe343eedf19b0289"
 }

@@ -1,4 +1,5 @@
 use activitypub_federation::fetch::object_id::ObjectId;
+use anyhow::anyhow;
 use serde::Deserialize;
 use sqlx::{FromRow, query, query_as, query_scalar};
 use time::OffsetDateTime;
@@ -8,6 +9,7 @@ use uuid::Uuid;
 use super::AppTx;
 use crate::{
     db,
+    federation::webfinger,
     response_error::{ResponseError, ResponseResult},
 };
 
@@ -21,6 +23,12 @@ pub struct Bookmark {
     pub url: String,
     pub title: Option<String>,
     pub ap_id: ObjectId<Bookmark>,
+
+    /// Set if the bookmark's URL points to a webfinger resource that resolves
+    /// to an AP user.
+    ///
+    /// Only set for local bookmarks.
+    pub url_ap_user_id: Option<Uuid>,
 }
 
 #[derive(FromRow, Debug)]
@@ -32,6 +40,8 @@ struct BookmarkRow {
     url: String,
     title: Option<String>,
     ap_id: String,
+
+    url_ap_user_id: Option<Uuid>,
 }
 
 impl TryFrom<BookmarkRow> for Bookmark {
@@ -45,7 +55,20 @@ impl TryFrom<BookmarkRow> for Bookmark {
             url: value.url,
             title: value.title,
             ap_id: value.ap_id.parse()?,
+            url_ap_user_id: value.url_ap_user_id,
         })
+    }
+}
+
+impl Bookmark {
+    pub fn show_path(&self) -> String {
+        let id = self.id;
+        format!("/bookmarks/{id}")
+    }
+
+    pub fn edit_path(&self) -> String {
+        let id = self.id;
+        format!("/bookmarks/{id}/edit")
     }
 }
 
@@ -68,7 +91,7 @@ pub async fn insert_local(
         insert into bookmarks
         (id, ap_user_id, url, title, ap_id)
         values ($1, $2, $3, $4, $5)
-        returning id, created_at, ap_user_id, url, title, ap_id"#,
+        returning id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id"#,
         id,
         ap_user_id,
         create_bookmark.url,
@@ -101,7 +124,7 @@ pub async fn update_local(
          update bookmarks
          set title = $1
          where id = $2 and ap_user_id = $3
-         returning id, created_at, ap_user_id, url, title, ap_id
+         returning id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id
          "#,
         update_bookmark.title,
         bookmark_id,
@@ -119,7 +142,7 @@ pub async fn by_id(tx: &mut AppTx, id: Uuid) -> ResponseResult<Bookmark> {
     let row = query_as!(
         BookmarkRow,
         r#"
-        select id, created_at, ap_user_id, url, title, ap_id
+        select id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id
         from bookmarks
         where id = $1;
         "#,
@@ -141,7 +164,8 @@ pub async fn public_by_id(tx: &mut AppTx, id: Uuid) -> ResponseResult<Bookmark> 
             ap_user_id as "ap_user_id!",
             url as "url!",
             title,
-            ap_id as "ap_id!"
+            ap_id as "ap_id!",
+            url_ap_user_id
         from public_bookmarks
         where id = $1;
         "#,
@@ -166,7 +190,8 @@ pub async fn public_by_ap_id(
             ap_user_id as "ap_user_id!",
             url as "url!",
             title,
-            ap_id as "ap_id!"
+            ap_id as "ap_id!",
+            url_ap_user_id
         from public_bookmarks
         where ap_id = $1;
         "#,
@@ -182,7 +207,7 @@ pub async fn list_unsorted(tx: &mut AppTx, ap_user_id: Uuid) -> ResponseResult<V
     let bookmarks = query_as!(
         BookmarkRow,
         r#"
-        select id, created_at, ap_user_id, url, title, ap_id
+        select id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id
         from bookmarks
         where ap_user_id = $1
         and not exists (
@@ -215,7 +240,8 @@ pub async fn list_public_by_user(
             ap_user_id as "ap_user_id!",
             url as "url!",
             title,
-            ap_id as "ap_id!"
+            ap_id as "ap_id!",
+            url_ap_user_id
         from public_bookmarks
         where ap_user_id = $1;
         "#,
@@ -246,7 +272,7 @@ pub async fn delete_by_id(tx: &mut AppTx, id: Uuid, ap_user_id: Uuid) -> Respons
         r#"
         delete from bookmarks
         where id = $1 and ap_user_id = $2
-        returning id, created_at, ap_user_id, url, title, ap_id;
+        returning id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id;
         "#,
         id,
         ap_user_id
@@ -278,7 +304,7 @@ pub async fn upsert_remote(
             -- change it.
             url = $4,
             title = $5
-        returning id, created_at, ap_user_id, url, title, ap_id
+        returning id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id
         "#,
         ap_id.inner().as_str(),
         id,

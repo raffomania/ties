@@ -302,6 +302,7 @@ mod tests {
                 title: title.map(str::to_string),
                 ap_id: format!("https://ties.pub/ap/bookmark/{id}")
                     .parse::<ObjectId<Bookmark>>()?,
+                url_ap_user_id: None,
             }),
         })
     }
@@ -461,6 +462,7 @@ mod tests {
             url: "https://ties.pub/".to_string(),
             title: Some("Example".to_string()),
             ap_id: format!("https://ties.pub/ap/bookmark/{id}").parse::<ObjectId<Bookmark>>()?,
+            url_ap_user_id: None,
         };
         let list = db::List {
             id: Uuid::from_u128(0x1235),

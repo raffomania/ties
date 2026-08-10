@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n         update bookmarks\n         set title = $1\n         where id = $2 and ap_user_id = $3\n         returning id, created_at, ap_user_id, url, title, ap_id\n         ",
+  "query": "\n        select id, created_at, ap_user_id, url, title, ap_id, url_ap_user_id\n        from bookmarks\n        where ap_user_id = $1\n        and not exists (\n            select null from links\n            where dest_bookmark_id = bookmarks.id\n        );\n        ",
   "describe": {
     "columns": [
       {
@@ -32,12 +32,15 @@
         "ordinal": 5,
         "name": "ap_id",
         "type_info": "Varchar"
+      },
+      {
+        "ordinal": 6,
+        "name": "url_ap_user_id",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
       "Left": [
-        "Text",
-        "Uuid",
         "Uuid"
       ]
     },
@@ -47,8 +50,9 @@
       false,
       false,
       true,
-      false
+      false,
+      true
     ]
   },
-  "hash": "778e3ae8efd005464d2c0dd0b0622c6daf151d3eae6a0db41a86a7d44b675b98"
+  "hash": "ceb9dc0c4dc375d7e0f76b735953a5f9adee6643b23e45819758851aa046b28d"
 }

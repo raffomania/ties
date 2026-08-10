@@ -32,4 +32,15 @@ impl Resource {
         }
         Ok(Resource { name, domain })
     }
+
+    /// Take an URL pointing to a ties user and extract their username to get a webfinger resource without sending a request.
+    pub fn from_ties_url(url: &Url) -> anyhow::Result<Self> {
+        let username = url
+            .path_segments()
+            .context("No path segments in URL")?
+            .next_back()
+            .context("No final path segment")?;
+
+        Resource::from_name_and_url(username.to_string(), &url)
+    }
 }

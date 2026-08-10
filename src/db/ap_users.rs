@@ -1,4 +1,5 @@
 use activitypub_federation::fetch::object_id::ObjectId;
+use anyhow::anyhow;
 use sqlx::{FromRow, query_as};
 use time::OffsetDateTime;
 use url::Url;
@@ -224,6 +225,21 @@ pub async fn read_by_user_id(tx: &mut AppTx, invited_by_id: Uuid) -> ResponseRes
     .fetch_one(&mut **tx)
     .await?
     .try_into()?;
+
+    Ok(user)
+}
+
+/// If the URL points to a followable user, return it
+pub async fn read_followable_by_url(
+    tx: &mut AppTx,
+    base_url: &Url,
+    url: &Url,
+) -> ResponseResult<ApUser> {
+    let resource = webfinger::Resource::from_ties_url(url)?;
+    let user = read_by_webfinger(tx, &resource).await?;
+    if !user.is_local(base_url) {
+        return Err(anyhow!("Can only follow local users at the moment").into());
+    }
 
     Ok(user)
 }
