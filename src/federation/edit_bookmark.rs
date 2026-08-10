@@ -41,7 +41,7 @@ impl EditBookmark {
         let id = super::activity::generate_id(context)?;
 
         let mut tx = context.db_pool.begin().await?;
-        let followers = db::ap_users::list_followers(&mut tx, actor.id).await?;
+        let followers = db::ap_users::list_remote_followers(&mut tx, actor.id).await?;
         let to = followers
             .iter()
             .map(|ap_user| ap_user.ap_id.clone().into_inner())

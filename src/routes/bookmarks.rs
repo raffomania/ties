@@ -223,7 +223,6 @@ async fn post_connect(
     extract::Tx(mut tx): extract::Tx,
     auth_user: AuthUser,
     federation_data: federation::Data,
-
     Path(bookmark_id): Path<Uuid>,
     QsQuery(search_query): QsQuery<forms::bookmarks::EditQuery>,
     QsForm(input): QsForm<forms::bookmarks::ConnectToList>,

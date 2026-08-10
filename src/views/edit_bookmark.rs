@@ -21,6 +21,7 @@ pub struct Loaded {
     pub connected_lists: Vec<LinkWithList>,
     pub title_from_archive: db::archives::TitleFromArchive,
     pub query: forms::bookmarks::EditQuery,
+    pub url_ap_user: Option<db::ApUser>,
 }
 
 pub async fn load(
@@ -35,6 +36,13 @@ pub async fn load(
     let connected_lists = query_connected_lists(tx, bookmark_id, auth_user.user_id).await?;
     let title_from_archive = db::archives::title(tx, bookmark_id, auth_user.ap_user_id).await?;
 
+    // TODO: indicate if already following
+    // TODO: add unfollow
+    let url_ap_user = match bookmark.url_ap_user_id {
+        Some(ap_user_id) => Some(db::ap_users::read_by_id(tx, ap_user_id).await?),
+        None => None,
+    };
+
     Ok(Loaded {
         layout,
         bookmark,
@@ -42,6 +50,7 @@ pub async fn load(
         connected_lists,
         title_from_archive,
         query,
+        url_ap_user,
     })
 }
 
@@ -63,6 +72,7 @@ pub struct ViewData {
     pub search_query: forms::bookmarks::EditQuery,
     pub outcome: ActionOutcome,
     pub title_from_archive: db::archives::TitleFromArchive,
+    pub url_ap_user: Option<db::ApUser>,
 }
 
 impl From<Loaded> for ViewData {
@@ -74,6 +84,7 @@ impl From<Loaded> for ViewData {
             connected_lists,
             title_from_archive,
             query,
+            url_ap_user: followable_ap_user,
         }: Loaded,
     ) -> Self {
         let rename_input = forms::bookmarks::Rename {
@@ -91,6 +102,7 @@ impl From<Loaded> for ViewData {
             search_list_results: Vec::new(),
             outcome: ActionOutcome::NoAction,
             title_from_archive,
+            url_ap_user: followable_ap_user,
         }
     }
 }
@@ -198,6 +210,7 @@ pub fn view(
         bookmark_public,
         search_list_results,
         search_query,
+        url_ap_user: followable_ap_user,
         ..
     }: &ViewData,
 ) -> Element {
@@ -271,6 +284,23 @@ pub fn view(
                                     "Public"
                                 },
                             ),
+                            if followable_ap_user.is_some() {
+                                fragment([
+                                    dt(
+                                        [class(
+                                            "text-sm dark:text-orange-100 text-orange-900 mt-2",
+                                        )],
+                                        "Ties User",
+                                    ),
+                                    dd(
+                                        (),
+                                        "This bookmark points to a user. Add it to a public list \
+                                         to follow them.",
+                                    ),
+                                ])
+                            } else {
+                                nothing()
+                            },
                         ],
                     ),
                     rename(view_data),

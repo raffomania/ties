@@ -193,7 +193,7 @@ async fn can_follow_undo_follow() -> Result<()> {
         .await?;
 
     let mut tx_b = app_b.tx().await;
-    let followers = db::ap_users::list_followers(&mut tx_b, user_b.ap_user_id).await?;
+    let followers = db::ap_users::list_remote_followers(&mut tx_b, user_b.ap_user_id).await?;
     drop(tx_b);
     assert!(!followers.is_empty());
 
@@ -201,7 +201,7 @@ async fn can_follow_undo_follow() -> Result<()> {
     federation::UndoFollow::send(&ap_user_a, follow, &ap_cx_a).await?;
 
     let mut tx_b = app_b.tx().await;
-    let followers = db::ap_users::list_followers(&mut tx_b, user_b.ap_user_id).await?;
+    let followers = db::ap_users::list_remote_followers(&mut tx_b, user_b.ap_user_id).await?;
     drop(tx_b);
     assert!(followers.is_empty());
 

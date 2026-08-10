@@ -32,7 +32,7 @@ impl CreateBookmark {
         let id = super::activity::generate_id(context)?;
 
         let mut tx = context.db_pool.begin().await?;
-        let followers = db::ap_users::list_followers(&mut tx, actor.id).await?;
+        let followers = db::ap_users::list_remote_followers(&mut tx, actor.id).await?;
         let create = CreateBookmark {
             actor: actor.ap_id.clone(),
             object,

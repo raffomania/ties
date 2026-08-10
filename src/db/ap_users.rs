@@ -228,6 +228,14 @@ pub async fn read_by_user_id(tx: &mut AppTx, invited_by_id: Uuid) -> ResponseRes
     Ok(user)
 }
 
+/// If the URL points to a ties user that's in our DB already, return it
+pub async fn read_by_ties_url(tx: &mut AppTx, url: &str) -> ResponseResult<ApUser> {
+    let resource = webfinger::Resource::from_ties_url(&url.parse()?)?;
+    let user = read_by_webfinger(tx, &resource).await?;
+
+    Ok(user)
+}
+
 /// Since usernames are not unique, always pass in a domain as well.
 /// for local users, pass in the configured `base_url`.
 pub async fn read_by_webfinger(
@@ -252,13 +260,21 @@ pub async fn read_by_webfinger(
     Ok(user)
 }
 
-pub async fn list_followers(tx: &mut AppTx, followed_id: Uuid) -> ResponseResult<Vec<ApUser>> {
+pub async fn list_remote_followers(
+    tx: &mut AppTx,
+    followed_id: Uuid,
+) -> ResponseResult<Vec<ApUser>> {
     let users = query_as!(
         ApUserRow,
         r#"
         select ap_users.* from follows
             join ap_users on ap_users.id = follows.follower_id
         where follows.following_id = $1
+        and not exists (
+            select 1
+            from users
+            where users.ap_user_id = ap_users.id
+        )
         "#,
         followed_id
     )

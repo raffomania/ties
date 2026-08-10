@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        select ap_users.* from follows\n            join ap_users on ap_users.id = follows.follower_id\n        where follows.following_id = $1\n        ",
+  "query": "\n        select ap_users.* from follows\n            join ap_users on ap_users.id = follows.follower_id\n        where follows.following_id = $1\n        and not exists (\n            select 1\n            from users\n            where users.ap_user_id = ap_users.id\n        )\n        ",
   "describe": {
     "columns": [
       {
@@ -72,5 +72,5 @@
       false
     ]
   },
-  "hash": "d1c47cd3ced99c3e27c5432a8078e6be340d8f8608e4116679d6ffa35ef39e1b"
+  "hash": "e1c8210f678e1c21204414c958b5a7e7f414690e32b67e6aa4d41514e0c5369f"
 }
