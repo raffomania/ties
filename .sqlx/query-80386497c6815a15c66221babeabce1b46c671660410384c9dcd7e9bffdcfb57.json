@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        with followed_users as materialized (\n            select distinct ap_users.id as ap_user_id, ap_users.username\n            from ap_users\n            join bookmarks on bookmarks.url_ap_user_id = ap_users.id\n            join links on links.dest_bookmark_id = bookmarks.id\n            join lists on lists.id = links.src_list_id\n            where links.src_list_id = $1\n                and bookmarks.ap_user_id = lists.ap_user_id\n        )\n        select\n            public_bookmarks.id as \"bookmark_id!\",\n            public_bookmarks.created_at as \"created_at!\",\n            public_bookmarks.url as \"url!\",\n            public_bookmarks.title as \"title!\",\n            public_bookmarks.ap_id as \"ap_id!\",\n            followed_users.username\n        from public_bookmarks\n        inner join followed_users on public_bookmarks.ap_user_id = followed_users.ap_user_id\n        order by public_bookmarks.created_at desc\n        limit 5\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "bookmark_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "created_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 2,
+        "name": "url!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "title!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "ap_id!",
+        "type_info": "Varchar"
+      },
+      {
+        "ordinal": 5,
+        "name": "username",
+        "type_info": "Varchar"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "80386497c6815a15c66221babeabce1b46c671660410384c9dcd7e9bffdcfb57"
+}

@@ -2,6 +2,7 @@
 //! for information on why our tests are inside the `src` folder.
 mod archive;
 mod bookmarks;
+mod explore;
 mod federation;
 mod feeds;
 mod index;
