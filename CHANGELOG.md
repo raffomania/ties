@@ -8,8 +8,8 @@
 
 ### Feeds
 
-Ties now serves atom feeds for users' profiles and for individual lists.
-You can simply paste the URL of a user or a list into your feed reader and it will discover the feed. Alternatively, you can use the little "copy feed link" buttons to get the feed URL directly.
+Ties now serves atom feeds for users' profiles and for bookmark lists.
+You can simply paste the URL of a user or a list into your feed reader and it will discover the feed. Alternatively, you can use the little "copy feed link" button on a user profile or list page to get the feed URL directly.
 
 ## 0.4.0
 
