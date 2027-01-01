@@ -77,11 +77,11 @@ absolute_paths = { level = "allow" }
 unreachable = { level = "allow" }
 
 [dependencies]
-itertools = "0.15.0"
+itertools = "0.16.0"
 anyhow = { version = "1.0.102" }
 argon2 = "0.6.0"
 axum = { version = "0.8.8", features = ["macros", "tracing"] }
-axum-server = { version = "0.8.0", features = ["tls-rustls-no-provider"] }
+axum-server = { version = "0.9.2", features = ["tls-rustls-no-provider"] }
 clap = { version = "4.6.0", features = ["derive", "env", "cargo"] }
 friendly-zoo = "1.1.0"
 garde = { version = "0.23.0", default-features = false, features = [
@@ -154,7 +154,7 @@ encoding_rs = "0.8.35"
 derive_more = { version = "2.1.1", features = ["debug"] }
 # For passing LogLevels to sqlx
 log = "0.4.29"
-quick-xml = { version = "0.42.0", features = ["serialize"] }
+quick-xml = { version = "0.43.0", features = ["serialize"] }
 tower-livereload = { version = "0.10.3" }
 fake = { version = "5.1.0", default-features = false }
 
@@ -163,7 +163,7 @@ activitypub_federation = { git = "https://github.com/raffomania/activitypub-fede
 
 [build-dependencies]
 railwind = "0.1.5"
-walkdir = "2"
+walkdir = "3"
 regex = "1.12.3"
 
 [dev-dependencies]
